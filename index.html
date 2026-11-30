@@ -31,9 +31,9 @@
 
 <section id="friends"><h2 class="rv">Play a <span class="sh">Friend</span></h2><p class="sub rv" id="fsub">Checking online play…</p>
 <div class="wrap rv" id="fwrap" hidden><div class="board" id="fb"></div>
-<div class="panel"><div id="fctl"><button class="btn s" id="fcr">Create game</button>
-<label style="display:block;margin-top:14px">Friend’s game code</label><input id="fin" maxlength="5" placeholder="e.g. k7m2q" autocapitalize="off" autocomplete="off"><button class="btn s o" id="fjn">Join game</button></div>
-<div class="st" id="fst"></div><button class="btn s o" id="fleave" hidden>Leave game</button><div class="mvs" id="fmv"></div></div></div></section>
+<div class="panel"><div id="fctl"><button class="btn s" id="fqm" hidden>⚡ Quick match</button><button class="btn s o" id="fcr">Create game</button>
+<label style="display:block;margin-top:14px">Friend’s game code (to join an invite)</label><input id="fin" maxlength="5" placeholder="e.g. k7m2q" autocapitalize="off" autocomplete="off"><button class="btn s o" id="fjn">Join game</button></div>
+<div class="st" id="fst"></div><button class="btn s o" id="fqc" hidden>Cancel search</button><button class="btn s o" id="fcopy" hidden>Copy invite link</button><button class="btn s o" id="fleave" hidden>Leave game</button><div class="mvs" id="fmv"></div></div></div></section>
 
 <section id="puzzles"><h2 class="rv">Puzzle <span class="sh">Trainer</span></h2><p class="sub rv">White to move — find checkmate in one.</p>
 <div class="wrap rv"><div class="board" id="zb"></div>
@@ -55,6 +55,8 @@
 <footer>© Beginner’s Nightmare Chess Club · Every pawn dreams of becoming a queen ♛</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s),P={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"};
 $("#mq").innerHTML=("♔ OPEN BLITZ FRIDAYS &nbsp; ♛ BEGINNER LESSONS &nbsp; ♞ CLUB LEAGUE &nbsp; ♜ PUZZLE RUSH &nbsp; ♝ NEW MEMBERS WELCOME &nbsp; ").repeat(8);
@@ -129,6 +131,24 @@ function tick(){if(dayKey()!==dkey)dinit();const n=new Date(),t=Date.UTC(n.getUT
 $("#dcd").textContent=`Next puzzle in ${p(Math.floor(t/36e5))}:${p(Math.floor(t/6e4)%60)}:${p(Math.floor(t/1e3)%60)}`}
 dinit();tick();setInterval(tick,1000);
 
+/* Supabase Realtime adapter (broadcast + presence, no tables needed) */
+function sbRoom(sb){return{quick:true,join:async name=>{
+const id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();
+const ch=sb.channel(name,{config:{broadcast:{self:false},presence:{key:id}}});
+const H={mv:[],inv:[],acc:[],go:[]},peerH=[];let mine={};
+const snap=()=>Object.entries(ch.presenceState()).map(([k,a])=>({peer:k,isMe:k===id,presence:a[a.length-1]||{}}));
+const ping=j=>peerH.forEach(h=>h({joined:j||[]}));
+for(const ev of Object.keys(H))ch.on("broadcast",{event:ev},m=>{const p=m.payload||{};H[ev].forEach(h=>h({isMe:false,peer:p.from,data:p.data}))});
+ch.on("presence",{event:"join"},e=>ping((e.newPresences||[]).length?[{peer:e.key,isMe:e.key===id}]:[]));
+ch.on("presence",{event:"leave"},()=>ping());
+ch.on("presence",{event:"sync"},()=>ping());
+await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("timeout")),10000);ch.subscribe(st=>{if(st==="SUBSCRIBED"){clearTimeout(t);res()}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"){clearTimeout(t);rej(new Error(st))}})});
+return{me:id,emit:async(t,d)=>{await ch.send({type:"broadcast",event:t,payload:{from:id,data:d}})},
+on:(t,h)=>{if(H[t])H[t].push(h);return()=>{}},
+presence:async patch=>{mine={...mine,...patch};await ch.track(mine)},
+peers:snap,onPeers:h=>{peerH.push(h);return()=>{}},
+leave:async()=>{try{await sb.removeChannel(ch)}catch(e){}}}}}}
+
 /* Play a friend (needs the live room service) */
 let room=null,fr=null,fcol=null,fcode="",fn=0;const F=new Chess();
 const opp=()=>!!fr&&fr.peers().some(p=>!p.isMe&&p.presence&&(p.presence.col==="w"||p.presence.col==="b")&&p.presence.col!==fcol);
@@ -146,7 +166,7 @@ function onMv(msg){if(msg.isMe)return;const d=msg.data;if(!d||typeof d.n!=="numb
 const pr=fr.peers().find(p=>p.peer===msg.peer),side=pr&&pr.presence&&pr.presence.col;if(side!=="w"&&side!=="b")return;
 if(d.n===fn+1&&typeof d.from==="string"&&typeof d.to==="string"){if(side!==F.turn())return;const r=F.move({from:d.from,to:d.to,promotion:"q"});if(r){fn=d.n;fbd.last=r;fbd.draw();finfo()}}
 else if(d.n>fn&&F.load(d.fen)){fn=d.n;fbd.last=fbd.sel=null;fbd.draw();finfo()}}
-async function fleave(){try{if(fr)await fr.leave()}catch(e){}fr=null;fcol=null;fn=0;F.reset();fbd.last=fbd.sel=null;fbd.draw();$("#fctl").hidden=false;$("#fleave").hidden=true;finfo()}
+async function fleave(){try{if(fr)await fr.leave()}catch(e){}fr=null;fcol=null;fn=0;F.reset();fbd.last=fbd.sel=null;fbd.draw();$("#fctl").hidden=false;$("#fleave").hidden=true;$("#fcopy").hidden=true;finfo()}
 async function fjoin(code,create){const st=$("#fst");st.textContent="Connecting…";
 try{fr=await room.join("bn-"+code)}catch(e){fr=null;st.textContent="Couldn’t open the game. Try again.";return}
 fcode=code;fn=0;F.reset();fbd.last=fbd.sel=null;fr.on("mv",onMv);
@@ -155,13 +175,36 @@ try{if(create){fcol="w";await fr.presence({col:"w"})}
 else{await new Promise(r=>setTimeout(r,1500));const ps=fr.peers().filter(p=>!p.isMe&&p.presence&&p.presence.col);
 if(!ps.some(p=>p.presence.col==="w")){await fleave();$("#fst").textContent="No game found with that code.";return}
 fcol=ps.some(p=>p.presence.col==="b")?"s":"b";await fr.presence({col:fcol})}}catch(e){await fleave();$("#fst").textContent="Couldn’t join the game. Try again.";return}
-$("#fctl").hidden=true;$("#fleave").hidden=false;fbd.draw();finfo()}
+$("#fctl").hidden=true;$("#fleave").hidden=false;$("#fcopy").hidden=!create;fbd.draw();finfo()}
 $("#fcr").onclick=()=>fjoin(Array.from({length:5},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.random()*31|0]).join(""),true);
 $("#fjn").onclick=()=>{const c=$("#fin").value.toLowerCase().replace(/[^a-z0-9]/g,"");if(c.length===5)fjoin(c,false);else $("#fst").textContent="Enter the 5-character code."};
 $("#fleave").onclick=fleave;
-(async()=>{let r=null;try{if(window.claude&&claude.use)r=await claude.use("room")}catch(e){}
-if(!r){$("#fsub").textContent="Online play isn’t available on this version of the site yet — it needs a live connection service.";return}
-room=r;$("#fsub").textContent="Create a game and send the code to a friend, or enter a friend’s code to join.";$("#fwrap").hidden=false})();
+/* Quick match: pairs people who are searching at the same moment */
+let lob=null,qm=false,pend=null,sentTo="",sentAt=0,myInv="";
+const randCode=()=>Array.from({length:5},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.random()*31|0]).join("");
+const seekers=()=>lob?lob.peers().filter(p=>p.presence&&p.presence.seek).map(p=>p.peer).sort():[];
+function qinfo(){if(qm)$("#fst").textContent="Searching for an opponent… "+seekers().length+" searching now"}
+function qleave(l){try{l.leave().catch(()=>{})}catch(e){}if(lob===l)lob=null}
+async function qstop(restore){qm=false;pend=null;myInv="";const l=lob;lob=null;if(l){try{await l.leave()}catch(e){}}$("#fqc").hidden=true;if(restore&&!fr){$("#fctl").hidden=false;$("#fst").textContent=""}}
+function qpair(){if(!qm||!lob||pend)return;const a=seekers(),i=a.indexOf(lob.me);if(i<0||i%2||!a[i+1])return;const to=a[i+1];
+if(sentTo===to&&Date.now()-sentAt<4000)return;sentTo=to;sentAt=Date.now();myInv=randCode();lob.emit("inv",{to,code:myInv}).catch(()=>{})}
+async function qstart(){if(qm||fr)return;qm=true;$("#fctl").hidden=true;$("#fqc").hidden=false;$("#fst").textContent="Connecting…";let l;
+try{l=await room.join("bn-quick-lobby")}catch(e){qm=false;$("#fctl").hidden=false;$("#fqc").hidden=true;$("#fst").textContent="Couldn’t reach the lobby. Try again.";return}
+if(!qm){try{await l.leave()}catch(e){}return}
+lob=l;
+l.on("inv",m=>{const d=m.data;if(!qm||pend||!d||d.to!==l.me||!/^[a-z0-9]{5}$/.test(d.code||""))return;pend={code:d.code};l.emit("acc",{to:m.peer,code:d.code}).catch(()=>{});setTimeout(()=>{if(pend&&pend.code===d.code)pend=null},6000)});
+l.on("acc",async m=>{const d=m.data;if(!qm||pend||!d||d.to!==l.me||d.code!==myInv)return;qm=false;const code=myInv;$("#fqc").hidden=true;await fjoin(code,true);l.emit("go",{to:m.peer,code}).catch(()=>{});setTimeout(()=>qleave(l),1500)});
+l.on("go",m=>{const d=m.data;if(!qm||!pend||!d||d.to!==l.me||d.code!==pend.code)return;qm=false;pend=null;$("#fqc").hidden=true;qleave(l);fjoin(d.code,false)});
+l.onPeers(()=>{qinfo();qpair()});
+try{await l.presence({seek:true})}catch(e){}qinfo();qpair()}
+$("#fqm").onclick=qstart;$("#fqc").onclick=()=>qstop(true);
+$("#fcopy").onclick=async()=>{const u=location.origin+location.pathname+"#join="+fcode,b=$("#fcopy");try{await navigator.clipboard.writeText(u);b.textContent="Link copied ✔"}catch(e){prompt("Copy this invite link:",u)}setTimeout(()=>b.textContent="Copy invite link",2000)};
+(async()=>{let r=null;const C=window.BN_CONFIG||{};
+if(window.supabase&&C.SUPABASE_URL&&C.SUPABASE_ANON_KEY){try{r=sbRoom(window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY))}catch(e){}}
+if(!r){try{if(window.claude&&claude.use)r=await claude.use("room")}catch(e){}}
+if(!r){$("#fsub").textContent="Online play isn’t available right now.";return}
+room=r;$("#fsub").textContent=r.quick?"Tap Quick match to play whoever is searching right now, or invite a friend with a link or code.":"Create a game and send the code to a friend, or enter a friend’s code to join.";$("#fwrap").hidden=false;$("#fqm").hidden=!r.quick;
+const hj=location.hash.match(/^#join=([a-z0-9]{5})$/i);if(hj){$("#friends").scrollIntoView();fjoin(hj[1].toLowerCase(),false)}})();
 
 /* Endgame crash course */
 mem.lessons=mem.lessons||{};
