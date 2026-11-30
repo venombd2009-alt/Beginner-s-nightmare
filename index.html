@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beginner’s Nightmare Chess Club</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><b><span class="fk">♞︎</span>Beginner’s Nightmare</b><div><a href="#services">Services</a><a href="#play">Play Bots</a><a href="#puzzles">Puzzles</a><a href="#join">Join</a></div></nav>
+<nav><b><span class="fk">♞︎</span>Beginner’s Nightmare</b><div><a href="#services">Services</a><a href="#play">Play Bots</a><a href="#puzzles">Puzzles</a><a href="#daily">Daily</a><a href="#join">Join</a></div></nav>
 
 <section class="hero" id="top">
 <span class="fp" style="left:6%;top:18%">♞</span><span class="fp" style="right:8%;top:14%;animation-delay:-2s">♛</span><span class="fp" style="left:12%;bottom:12%;animation-delay:-4s">♜</span><span class="fp" style="right:14%;bottom:16%;animation-delay:-6s">♝</span>
@@ -33,6 +33,12 @@
 <div class="wrap rv"><div class="board" id="zb"></div>
 <div class="panel"><h3 id="zt"></h3><div class="st" id="zs"></div><p style="color:#aaa;font-size:.9rem;min-height:44px" id="zh"></p>
 <button class="btn s o" id="hb">Hint</button><button class="btn s" id="nx" hidden>Next puzzle →</button><p style="margin-top:14px">Solved: <b id="sv" style="color:var(--g)">0</b></p></div></div></section>
+
+<section id="daily"><h2 class="rv">Daily <span class="sh">Puzzle</span></h2><p class="sub rv" id="dd"></p>
+<div class="wrap rv"><div class="board" id="dgb"></div>
+<div class="panel"><h3>White to move · Mate in 1</h3><div class="st" id="dst"></div>
+<div class="ds"><div><b id="dsk">0</b><span>Day streak</span></div><div><b id="dtt">0</b><span>Dailies solved</span></div><div><b id="dat">0</b><span>Tries today</span></div></div>
+<button class="btn s o" id="dhb">Hint</button><p class="cd" id="dcd"></p><p class="cd" style="margin-top:6px">Streak and totals are saved in this browser only.</p></div></div></section>
 
 <section class="light" id="join"><h2 class="rv">Join the <span style="color:var(--g)">club</span></h2><p class="sub rv">Leave your email and we’ll send you the next club night details.</p>
 <form class="rv" id="jf"><input type="email" required placeholder="you@email.com"><button class="btn">Count me in ♞</button></form></section>
@@ -86,6 +92,31 @@ else{Z.undo();zb.draw();const b=$("#zb");b.classList.remove("shake");void b.offs
 function loadP(){done=false;Z.load(PZ[pi].f);zb.last=zb.sel=null;zb.draw();$("#zb").classList.remove("win");$("#zt").textContent=`#${pi+1} · ${PZ[pi].t}`;$("#zs").textContent="White to move. Mate in one!";$("#zh").textContent="";$("#nx").hidden=true}
 $("#hb").onclick=()=>$("#zh").textContent="💡 "+PZ[pi].h;
 $("#nx").onclick=()=>{pi=(pi+1)%PZ.length;loadP()};loadP();
+
+/* Storage (this browser only) */
+let mem={};try{mem=JSON.parse(localStorage.getItem("bn_v1"))||{}}catch(e){}
+function save(){try{localStorage.setItem("bn_v1",JSON.stringify(mem))}catch(e){}}
+mem.daily=mem.daily||{};
+
+/* Daily puzzle: same puzzle for everyone each UTC day */
+const DP=["2b5/8/8/2K5/8/2Q5/2R5/5k2 w - - 0 1","7B/Q7/3k1K2/p7/p2p4/5B2/8/8 w - - 0 1","8/4K3/8/6R1/8/8/7Q/1k6 w - - 0 1","8/8/2pK4/7Q/k1B5/2B5/5n2/8 w - - 0 1","4B3/8/k1K2p2/8/8/6B1/5Q2/1n6 w - - 0 1","8/4K3/1Q6/8/3pp3/4p3/8/k2N3n w - - 0 1","8/1p6/R7/3K2R1/1p6/7k/4p3/8 w - - 0 1","8/8/1R5n/k7/4Q3/8/8/4K3 w - - 0 1","8/1p6/2nKp2k/8/1R6/3p4/6R1/8 w - - 0 1","5k2/2R5/8/8/8/K7/2p3p1/3Q4 w - - 0 1","3B1k2/5p2/8/7Q/K7/8/6p1/8 w - - 0 1","8/8/2R5/3K4/1R6/8/8/k7 w - - 0 1","8/4Qp2/8/k1K5/4p3/1B6/8/7B w - - 0 1","8/1n2K3/8/8/4R3/8/6R1/2k5 w - - 0 1","8/8/k7/7p/4p2p/4R3/8/1Q1K4 w - - 0 1","5k2/8/5K1R/8/5p2/8/p7/8 w - - 0 1","6K1/8/8/R3pp2/7n/8/7R/4k3 w - - 0 1","4B3/8/8/8/8/8/k6K/2Q1B3 w - - 0 1","5K2/p4p2/7Q/5b2/7p/k7/3n4/1R6 w - - 0 1","6R1/1p6/6p1/8/3R4/5K1k/8/8 w - - 0 1","k7/p7/8/4N1K1/3n4/8/6p1/2Q5 w - - 0 1","3k4/R7/6R1/4b1nK/4p3/8/8/8 w - - 0 1","6k1/8/4K3/8/8/8/1B6/5Q2 w - - 0 1","8/4R3/2k5/5n2/2K4p/8/Q7/8 w - - 0 1","8/8/4N3/5K1k/8/1R6/8/8 w - - 0 1","8/8/3K4/8/4p3/p7/6Q1/2BkB3 w - - 0 1","2R4Q/5K2/3k4/8/8/8/8/8 w - - 0 1","5k2/R7/p4K2/8/4p3/6p1/8/n7 w - - 0 1","6R1/8/4K3/8/p6k/8/8/R7 w - - 0 1","8/5B2/8/5p2/2Q5/kpp5/8/5K2 w - - 0 1","1b3kn1/8/2p1Q3/p7/8/6R1/8/1K6 w - - 0 1","7N/pn6/5K2/2Q5/6k1/5b1p/1p6/8 w - - 0 1","8/1Q1B4/3b4/2p4K/8/B3p3/8/k4n2 w - - 0 1","3Q4/2K2R1n/k7/1b6/8/2p5/8/8 w - - 0 1","2Q5/p7/5n2/1p3p2/1N6/8/3K4/k7 w - - 0 1","8/2Q5/8/1K5B/7k/8/3B4/8 w - - 0 1","3Q4/8/1R4K1/8/8/8/k7/8 w - - 0 1","7k/2p3pp/8/8/8/8/6B1/1K3Q2 w - - 0 1","3K1k2/8/8/5N2/8/8/7p/6Q1 w - - 0 1","1k3B2/5p2/Q5n1/4p2B/8/7K/3b4/8 w - - 0 1","1R6/7p/k4K2/5p2/8/4p3/8/4R3 w - - 0 1","3k4/2N5/3K4/n7/p3R2p/8/5p2/8 w - - 0 1","Q7/2B5/7k/7B/1p3K2/1p6/8/8 w - - 0 1","8/p5pR/8/4n3/K7/5Q2/8/6k1 w - - 0 1","8/p6b/5Q2/2K4k/7B/8/n7/8 w - - 0 1","8/1Q1n4/6R1/8/8/7k/8/1K6 w - - 0 1","8/6n1/2p5/6Q1/k7/8/B7/2K1B3 w - - 0 1","1k6/3R4/1K6/8/8/R7/1n6/8 w - - 0 1","8/1B6/8/BQ6/8/k7/8/K7 w - - 0 1","5R2/8/7k/3K4/6R1/8/8/8 w - - 0 1","1Bk5/Q5p1/1KB5/8/2b5/8/8/8 w - - 0 1","8/4p3/1Q6/2R5/8/k2p2K1/3p4/8 w - - 0 1","8/1Kb5/8/kpp5/1p6/8/8/7Q w - - 0 1","6R1/k1K5/1N6/4n3/8/8/8/8 w - - 0 1","7k/K2QB3/8/1p6/8/8/B7/4n3 w - - 0 1","8/6p1/5R2/2p5/4n3/8/k1K2p2/6b1 w - - 0 1","8/5K2/8/1p6/k7/1R3p2/1pN3N1/8 w - - 0 1","8/8/1R4p1/1p6/Rn1p4/6K1/8/7k w - - 0 1","4R3/8/8/8/8/4K1R1/8/7k w - - 0 1","8/2Rb4/1p2N3/k3Np2/2K5/p7/8/8 w - - 0 1"];
+const dayKey=(o=0)=>new Date(Date.now()+o*864e5).toISOString().slice(0,10);
+const D=new Chess();let dkey="",dsolved=false;
+const dgb=new Board($("#dgb"),D,{can:()=>!dsolved,move:m=>{const r=D.move(m);const e=mem.daily[dkey]||(mem.daily[dkey]={a:0,s:false});e.a++;
+if(D.in_checkmate()){e.s=true;dsolved=true;dgb.last=r;dgb.draw();$("#dgb").classList.add("win")}
+else{D.undo();dgb.draw();const b=$("#dgb");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+save();dinfo()}});
+function dstreak(){let o=mem.daily[dayKey()]&&mem.daily[dayKey()].s?0:-1,n=0;while(mem.daily[dayKey(o)]&&mem.daily[dayKey(o)].s){n++;o--}return n}
+function dinfo(){const e=mem.daily[dkey]||{a:0,s:false};$("#dat").textContent=e.a;$("#dsk").textContent=dstreak();
+$("#dtt").textContent=Object.values(mem.daily).filter(x=>x.s).length;
+$("#dst").textContent=e.s?`Solved in ${e.a} ${e.a===1?"try":"tries"}. Come back tomorrow for a new one!`:(e.a?"Not mate yet — keep looking for checks.":"Find the checkmate in one move.")}
+function dinit(){dkey=dayKey();dsolved=!!(mem.daily[dkey]&&mem.daily[dkey].s);const i=Math.floor(Date.parse(dkey)/864e5)%DP.length;
+D.load(DP[i]);dgb.last=dgb.sel=null;dgb.draw();$("#dgb").classList.remove("win");
+$("#dd").textContent="Puzzle for "+new Date(dkey).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+" (UTC)";dinfo()}
+$("#dhb").onclick=()=>{if(dsolved)return;const m=D.moves({verbose:true}).find(m=>{D.move(m);const c=D.in_checkmate();D.undo();return c});if(m){dgb.sel=m.from;dgb.draw();$("#dst").textContent="The highlighted piece delivers the mate."}};
+function tick(){if(dayKey()!==dkey)dinit();const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n,p=x=>String(x).padStart(2,"0");
+$("#dcd").textContent=`Next puzzle in ${p(Math.floor(t/36e5))}:${p(Math.floor(t/6e4)%60)}:${p(Math.floor(t/1e3)%60)}`}
+dinit();tick();setInterval(tick,1000);
 
 /* Effects */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.15});
