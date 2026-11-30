@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beginner’s Nightmare Chess Club</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<nav><b><span class="fk">♞︎</span>Beginner’s Nightmare</b><div><a href="#services">Services</a><a href="#play">Play Bots</a><a href="#puzzles">Puzzles</a><a href="#daily">Daily</a><a href="#join">Join</a></div></nav>
+<nav><b><span class="fk">♞︎</span>Beginner’s Nightmare</b><div><a href="#services">Services</a><a href="#play">Play Bots</a><a href="#friends">Friends</a><a href="#puzzles">Puzzles</a><a href="#daily">Daily</a><a href="#endgame">Endgames</a><a href="#join">Join</a></div></nav>
 
 <section class="hero" id="top">
 <span class="fp" style="left:6%;top:18%">♞</span><span class="fp" style="right:8%;top:14%;animation-delay:-2s">♛</span><span class="fp" style="left:12%;bottom:12%;animation-delay:-4s">♜</span><span class="fp" style="right:14%;bottom:16%;animation-delay:-6s">♝</span>
@@ -29,6 +29,12 @@
 <select id="lvl"><option value="0">Beginner</option><option value="1" selected>Casual</option><option value="2">Club player</option><option value="3">Sharp</option></select>
 <div class="st" id="st"></div><button class="btn s" id="nw">New game</button><button class="btn s o" id="un">Undo</button><div class="mvs" id="mv"></div></div></div></section>
 
+<section id="friends"><h2 class="rv">Play a <span class="sh">Friend</span></h2><p class="sub rv" id="fsub">Checking online play…</p>
+<div class="wrap rv" id="fwrap" hidden><div class="board" id="fb"></div>
+<div class="panel"><div id="fctl"><button class="btn s" id="fcr">Create game</button>
+<label style="display:block;margin-top:14px">Friend’s game code</label><input id="fin" maxlength="5" placeholder="e.g. k7m2q" autocapitalize="off" autocomplete="off"><button class="btn s o" id="fjn">Join game</button></div>
+<div class="st" id="fst"></div><button class="btn s o" id="fleave" hidden>Leave game</button><div class="mvs" id="fmv"></div></div></div></section>
+
 <section id="puzzles"><h2 class="rv">Puzzle <span class="sh">Trainer</span></h2><p class="sub rv">White to move — find checkmate in one.</p>
 <div class="wrap rv"><div class="board" id="zb"></div>
 <div class="panel"><h3 id="zt"></h3><div class="st" id="zs"></div><p style="color:#aaa;font-size:.9rem;min-height:44px" id="zh"></p>
@@ -40,6 +46,10 @@
 <div class="ds"><div><b id="dsk">0</b><span>Day streak</span></div><div><b id="dtt">0</b><span>Dailies solved</span></div><div><b id="dat">0</b><span>Tries today</span></div></div>
 <button class="btn s o" id="dhb">Hint</button><p class="cd" id="dcd"></p><p class="cd" style="margin-top:6px">Streak and totals are saved in this browser only.</p></div></div></section>
 
+<section id="endgame"><h2 class="rv">Endgame <span class="sh">Crash Course</span></h2><p class="sub rv">Four essential endgames. You play White against a defending bot — finish each one to tick it off.</p>
+<div class="wrap rv"><div class="board" id="lb"></div>
+<div class="panel"><div id="ltabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div><h3 id="lt"></h3><p id="ltx" style="color:#bbb;font-size:.92rem;margin:8px 0"></p><div class="st" id="lst"></div><button class="btn s o" id="lrs">Reset</button><p class="cd" style="margin-top:12px">Progress is saved in this browser only.</p></div></div></section>
+
 <section class="light" id="join"><h2 class="rv">Join the <span style="color:var(--g)">club</span></h2><p class="sub rv">Leave your email and we’ll send you the next club night details.</p>
 <form class="rv" id="jf"><input type="email" required placeholder="you@email.com"><button class="btn">Count me in ♞</button></form></section>
 <footer>© Beginner’s Nightmare Chess Club · Every pawn dreams of becoming a queen ♛</footer>
@@ -50,7 +60,7 @@ const $=s=>document.querySelector(s),P={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",
 $("#mq").innerHTML=("♔ OPEN BLITZ FRIDAYS &nbsp; ♛ BEGINNER LESSONS &nbsp; ♞ CLUB LEAGUE &nbsp; ♜ PUZZLE RUSH &nbsp; ♝ NEW MEMBERS WELCOME &nbsp; ").repeat(8);
 class Board{constructor(el,g,o){this.el=el;this.g=g;this.o=o;this.sel=null;this.last=null;el.onclick=e=>{const q=e.target.closest(".sq");if(q)this.click(q.dataset.s)};this.draw()}
 draw(){const g=this.g,mv=this.sel?g.moves({square:this.sel,verbose:true}):[],kc=g.in_check()?g.turn():null;let h="";
-for(let r=0;r<8;r++)for(let c=0;c<8;c++){const s="abcdefgh"[c]+(8-r),p=g.get(s),m=mv.find(x=>x.to===s);let k="sq "+((r+c)%2?"d":"l");
+const fl=this.o.flip&&this.o.flip();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const R=fl?7-r:r,C=fl?7-c:c,s="abcdefgh"[C]+(8-R),p=g.get(s),m=mv.find(x=>x.to===s);let k="sq "+((r+c)%2?"d":"l");
 if(s===this.sel)k+=" sel";if(m)k+=p?" cp":" mv";if(this.last&&(s===this.last.from||s===this.last.to))k+=" lm";if(p&&p.type==="k"&&p.color===kc)k+=" ck";
 h+=`<div class="${k}" data-s="${s}">${p?`<span class="pc ${p.color}${this.last&&s===this.last.to?" land":""}">${P[p.type]}\uFE0E</span>`:""}</div>`}
 this.el.innerHTML=h}
@@ -60,7 +70,8 @@ this.sel=p&&p.color===this.g.turn()&&s!==this.sel?s:null;this.draw()}}
 
 /* Bot */
 const V={p:100,n:320,b:330,r:500,q:900,k:0};
-function ev(g){let s=0;g.board().forEach((row,r)=>row.forEach((p,c)=>{if(p){const cen=7-Math.abs(3.5-c)-Math.abs(3.5-r);s+=(V[p.type]+(p.type==="k"?0:cen*4))*(p.color==="w"?1:-1)}}));return s}
+let LES=false;
+function ev(g){let s=0;g.board().forEach((row,r)=>row.forEach((p,c)=>{if(p){const cen=7-Math.abs(3.5-c)-Math.abs(3.5-r);s+=(V[p.type]+(p.type==="k"?0:cen*4))*(p.color==="w"?1:-1);if(LES&&p.type==="k"&&p.color==="b")s-=cen*15}}));return s}
 function mm(g,d,a,b){if(g.in_checkmate())return g.turn()==="w"?-99999-d:99999+d;if(g.game_over())return 0;if(!d)return ev(g);
 const w=g.turn()==="w";let best=w?-1e9:1e9;for(const m of g.moves()){g.move(m);const v=mm(g,d-1,a,b);g.undo();
 if(w){best=Math.max(best,v);a=Math.max(a,best)}else{best=Math.min(best,v);b=Math.min(b,best)}if(b<=a)break}return best}
@@ -117,6 +128,59 @@ $("#dhb").onclick=()=>{if(dsolved)return;const m=D.moves({verbose:true}).find(m=
 function tick(){if(dayKey()!==dkey)dinit();const n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n,p=x=>String(x).padStart(2,"0");
 $("#dcd").textContent=`Next puzzle in ${p(Math.floor(t/36e5))}:${p(Math.floor(t/6e4)%60)}:${p(Math.floor(t/1e3)%60)}`}
 dinit();tick();setInterval(tick,1000);
+
+/* Play a friend (needs the live room service) */
+let room=null,fr=null,fcol=null,fcode="",fn=0;const F=new Chess();
+const opp=()=>!!fr&&fr.peers().some(p=>!p.isMe&&p.presence&&(p.presence.col==="w"||p.presence.col==="b")&&p.presence.col!==fcol);
+const fbd=new Board($("#fb"),F,{flip:()=>fcol==="b",can:()=>!!fr&&(fcol==="w"||fcol==="b")&&!F.game_over()&&F.turn()===fcol&&opp(),
+move:m=>{const r=F.move(m);fn++;fbd.last=r;fbd.draw();fr.emit("mv",{n:fn,from:r.from,to:r.to,fen:F.fen()}).catch(()=>{});finfo()}});
+function finfo(){const e=$("#fst");if(!fr){e.textContent="";$("#fmv").textContent="";return}
+const lab=fcol==="w"?"White":fcol==="b"?"Black":"";let s;
+if(F.in_checkmate())s="Checkmate — "+(F.turn()==="w"?"Black":"White")+" wins.";else if(F.game_over())s="Draw.";
+else if(fcol!=="s"&&!opp())s="You are "+lab+". Waiting for your friend…";
+else if(fcol==="s")s="Spectating · "+(F.turn()==="w"?"White":"Black")+" to move";
+else s="You are "+lab+" · "+(F.turn()===fcol?"Your move":"Opponent’s move");
+e.innerHTML="";e.append(s,document.createElement("br"));const c=document.createElement("span");c.className="code";c.textContent=fcode;e.append(c);
+const h=F.history();let o="";for(let i=0;i<h.length;i+=2)o+=`${i/2+1}. ${h[i]} ${h[i+1]||""}   `;$("#fmv").textContent=o}
+function onMv(msg){if(msg.isMe)return;const d=msg.data;if(!d||typeof d.n!=="number"||typeof d.fen!=="string")return;
+const pr=fr.peers().find(p=>p.peer===msg.peer),side=pr&&pr.presence&&pr.presence.col;if(side!=="w"&&side!=="b")return;
+if(d.n===fn+1&&typeof d.from==="string"&&typeof d.to==="string"){if(side!==F.turn())return;const r=F.move({from:d.from,to:d.to,promotion:"q"});if(r){fn=d.n;fbd.last=r;fbd.draw();finfo()}}
+else if(d.n>fn&&F.load(d.fen)){fn=d.n;fbd.last=fbd.sel=null;fbd.draw();finfo()}}
+async function fleave(){try{if(fr)await fr.leave()}catch(e){}fr=null;fcol=null;fn=0;F.reset();fbd.last=fbd.sel=null;fbd.draw();$("#fctl").hidden=false;$("#fleave").hidden=true;finfo()}
+async function fjoin(code,create){const st=$("#fst");st.textContent="Connecting…";
+try{fr=await room.join("bn-"+code)}catch(e){fr=null;st.textContent="Couldn’t open the game. Try again.";return}
+fcode=code;fn=0;F.reset();fbd.last=fbd.sel=null;fr.on("mv",onMv);
+fr.onPeers(ch=>{if(create&&ch.joined.some(p=>!p.isMe))fr.emit("mv",{n:fn,fen:F.fen()}).catch(()=>{});finfo()});
+try{if(create){fcol="w";await fr.presence({col:"w"})}
+else{await new Promise(r=>setTimeout(r,1500));const ps=fr.peers().filter(p=>!p.isMe&&p.presence&&p.presence.col);
+if(!ps.some(p=>p.presence.col==="w")){await fleave();$("#fst").textContent="No game found with that code.";return}
+fcol=ps.some(p=>p.presence.col==="b")?"s":"b";await fr.presence({col:fcol})}}catch(e){await fleave();$("#fst").textContent="Couldn’t join the game. Try again.";return}
+$("#fctl").hidden=true;$("#fleave").hidden=false;fbd.draw();finfo()}
+$("#fcr").onclick=()=>fjoin(Array.from({length:5},()=>"abcdefghjkmnpqrstuvwxyz23456789"[Math.random()*31|0]).join(""),true);
+$("#fjn").onclick=()=>{const c=$("#fin").value.toLowerCase().replace(/[^a-z0-9]/g,"");if(c.length===5)fjoin(c,false);else $("#fst").textContent="Enter the 5-character code."};
+$("#fleave").onclick=fleave;
+(async()=>{let r=null;try{if(window.claude&&claude.use)r=await claude.use("room")}catch(e){}
+if(!r){$("#fsub").textContent="Online play isn’t available on this version of the site yet — it needs a live connection service.";return}
+room=r;$("#fsub").textContent="Create a game and send the code to a friend, or enter a friend’s code to join.";$("#fwrap").hidden=false})();
+
+/* Endgame crash course */
+mem.lessons=mem.lessons||{};
+const EL=[
+{id:"kq",t:"King + Queen vs King",f:"8/8/8/4k3/8/8/3Q4/4K3 w - - 0 1",g:"m",x:"Use the queen to shrink the black king’s box, then bring your own king closer. Always leave Black a legal move — stalemate is a draw!"},
+{id:"kr",t:"King + Rook vs King",f:"8/8/8/4k3/8/8/8/R3K3 w - - 0 1",g:"m",x:"Cut the king off along a rank, walk your king up to take the opposition, then give the rook check on the edge."},
+{id:"rr",t:"Two Rooks: the ladder",f:"8/8/8/4k3/8/8/R7/1R2K3 w - - 0 1",g:"m",x:"One rook checks along a rank while the other cuts off the next one. Leapfrog them up the board until the king runs out of room."},
+{id:"kp",t:"King + Pawn: the opposition",f:"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",g:"p",x:"Keep your king in front of your pawn and use the opposition to push the enemy king aside. Goal: promote the pawn."}];
+let ln=0,lover=false;const L=new Chess();
+const lbd=new Board($("#lb"),L,{can:()=>!lover&&L.turn()==="w",move:m=>{lbd.last=L.move(m);lbd.draw();lcheck()}});
+function ltabs(){const t=$("#ltabs");t.innerHTML="";EL.forEach((l,i)=>{const b=document.createElement("button");b.className="btn s"+(i===ln?"":" o");b.textContent=(i+1)+(mem.lessons[l.id]?" ✓":"");b.onclick=()=>lload(i);t.appendChild(b)})}
+function lload(i){ln=i;lover=false;L.load(EL[i].f);lbd.last=lbd.sel=null;lbd.draw();$("#lb").classList.remove("win");$("#lt").textContent=EL[i].t;$("#ltx").textContent=EL[i].x;$("#lst").textContent="You play White. Your move.";ltabs()}
+function lcheck(){const promo=EL[ln].g==="p"&&L.board().flat().some(p=>p&&p.color==="w"&&p.type==="q");
+if(promo||(L.in_checkmate()&&L.turn()==="b")){lover=true;mem.lessons[EL[ln].id]=true;save();ltabs();$("#lb").classList.add("win");$("#lst").textContent="Lesson complete! ✔"+(ln<EL.length-1?" Try the next one.":" You finished the course!")}
+else if(L.game_over()){lover=true;$("#lst").textContent="Draw (stalemate or no material left). Press Reset and try again."}
+else if(L.turn()==="b"){$("#lst").textContent="Defender is thinking…";setTimeout(lreply,450)}}
+function lreply(){LES=true;let best=1e9,pick;for(const m of L.moves().sort(()=>Math.random()-.5)){L.move(m);const v=mm(L,2,-1e9,1e9);L.undo();if(v<best){best=v;pick=m}}LES=false;
+lbd.last=L.move(pick);lbd.draw();if(L.game_over()){lover=true;$("#lst").textContent="Draw (stalemate or no material left). Press Reset and try again."}else $("#lst").textContent="Your move."}
+$("#lrs").onclick=()=>lload(ln);lload(0);
 
 /* Effects */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.15});
